@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ฝึกอ่านนำเสนอ: Our Findings – Part 1 (ตูน)</title>
+    <title>ฝึกอ่านนำเสนอ: Taste and Tell</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt (Thai) & Plus Jakarta Sans (English) -->
@@ -18,21 +18,6 @@
                     fontFamily: {
                         thai: ['Prompt', 'sans-serif'],
                         en: ['Plus Jakarta Sans', 'Prompt', 'sans-serif'],
-                    },
-                    colors: {
-                        cream: '#FFFBF5',
-                        peach: '#FFF0E5',
-                        coral: {
-                            400: '#FF7A59',
-                            500: '#F25C3B',
-                            600: '#D94323',
-                        },
-                        amberwarm: {
-                            100: '#FEF3C7',
-                            300: '#FCD34D',
-                            400: '#FBBF24',
-                            500: '#F59E0B',
-                        }
                     }
                 }
             }
@@ -40,20 +25,70 @@
     </script>
 
     <style>
+        /* Dynamic Theme Variables (Updated per Member via JS) */
+        :root {
+            --theme-primary: #2563EB;
+            --theme-primary-dark: #1D4ED8;
+            --theme-primary-light: #DBEAFE;
+            --theme-soft: #EFF6FF;
+            --theme-border: #BFDBFE;
+            --theme-bg-1: #F8FAFC;
+            --theme-bg-2: #EFF6FF;
+            --theme-bg-3: #E0E7FF;
+            --theme-shadow: rgba(37, 99, 235, 0.22);
+            --theme-badge-bg: #FEF08A;
+            --theme-badge-border: #EAB308;
+            --theme-badge-text: #1C1917;
+        }
+
         body {
             font-family: 'Prompt', sans-serif;
-            background: linear-gradient(135deg, #FFFBF5 0%, #FFF0E5 50%, #FCECE3 100%);
+            background: linear-gradient(135deg, var(--theme-bg-1) 0%, var(--theme-bg-2) 50%, var(--theme-bg-3) 100%);
             min-height: 100vh;
-            color: #2D2622;
+            color: #292524;
+            transition: background 0.4s ease;
         }
 
         /* Glassmorphic Card */
         .glass-card {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.7);
-            box-shadow: 0 10px 30px -5px rgba(217, 119, 87, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Theme Utility Classes */
+        .theme-btn-primary {
+            background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-primary-dark) 100%);
+            box-shadow: 0 6px 16px -3px var(--theme-shadow);
+        }
+        .theme-btn-primary:hover {
+            filter: brightness(1.06);
+        }
+
+        .theme-text {
+            color: var(--theme-primary);
+        }
+        .theme-text-dark {
+            color: var(--theme-primary-dark);
+        }
+        .theme-bg-soft {
+            background-color: var(--theme-soft);
+        }
+        .theme-bg-light {
+            background-color: var(--theme-primary-light);
+        }
+        .theme-bg-solid {
+            background-color: var(--theme-primary);
+        }
+        .theme-border {
+            border-color: var(--theme-border);
+        }
+
+        /* Toggle Switch using Theme Color */
+        .theme-toggle:checked + .theme-toggle-track {
+            background-color: var(--theme-primary);
         }
 
         /* Word Block Styling */
@@ -72,7 +107,7 @@
         }
 
         .word-chip:hover {
-            background-color: #FFF0E5;
+            background-color: var(--theme-soft);
             transform: translateY(-2px);
         }
 
@@ -80,19 +115,24 @@
             transform: scale(0.95);
         }
 
+        .word-chip .word-th {
+            color: var(--theme-primary);
+            transition: opacity 0.25s ease, transform 0.25s ease, color 0.2s ease;
+        }
+
         /* Active Highlight when speaking */
         .word-chip.speaking {
             background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
-            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+            transform: translateY(-3px) scale(1.05);
         }
 
         .word-chip.speaking .word-en {
-            color: #B45309;
+            color: #92400E;
         }
 
         .word-chip.speaking .word-th {
-            color: #D97706;
+            color: #B45309;
             font-weight: 600;
         }
 
@@ -103,22 +143,26 @@
             pointer-events: none;
         }
 
-        .word-th {
-            transition: opacity 0.25s ease, transform 0.25s ease;
+        /* Sidebar Tab Styling */
+        .member-tab {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .member-tab:hover {
+            transform: translateX(3px);
         }
 
-        /* Custom Toggle Switch */
-        .toggle-checkbox:checked {
-            right: 0;
-            border-color: #F25C3B;
+        /* Hide scrollbars for mobile horizontal tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-        .toggle-checkbox:checked + .toggle-label {
-            background-color: #F25C3B;
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
         /* Pulse animation for playing indicator */
         @keyframes soundWave {
-            0%, 100% { transform: scaleY(0.4); }
+            0%, 100% { transform: scaleY(0.35); }
             50% { transform: scaleY(1); }
         }
         .wave-bar {
@@ -128,413 +172,794 @@
         .wave-bar:nth-child(3) { animation-delay: 0.3s; }
     </style>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-amber-900 pb-16">
+<body class="antialiased selection:bg-amber-200 selection:text-amber-900">
 
-    <!-- Toast Notification (Replaces alert()) -->
+    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-stone-800 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
+        <div class="bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
             <span id="toast-icon">🔊</span>
             <span id="toast-message">กำลังอ่านออกเสียง...</span>
         </div>
     </div>
 
-    <!-- Main Container -->
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 space-y-6">
+    <!-- App Shell: Left Sidebar (Desktop) + Top Bar (Mobile) + Main Content -->
+    <div class="min-h-screen flex flex-col md:flex-row">
 
-        <!-- Header Card -->
-        <header class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
-            <!-- Decorative warm blob -->
-            <div class="absolute -top-12 -right-12 w-40 h-40 bg-amber-200/40 rounded-full blur-2xl pointer-events-none"></div>
-            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-orange-200/30 rounded-full blur-2xl pointer-events-none"></div>
+        <!-- MOBILE TOP NAVIGATION BAR (Visible on < md) -->
+        <nav class="md:hidden sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-3 py-2.5 shadow-sm">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🍽️</span>
+                    <span class="font-bold text-stone-800 text-sm">Taste and Tell (6 คน)</span>
+                </div>
+                <span id="mobile-active-label" class="text-xs font-semibold px-2.5 py-0.5 rounded-full theme-bg-light theme-text-dark">คนที่ 1</span>
+            </div>
+            <div id="mobile-tabs-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- Mobile pills injected by JS -->
+            </div>
+        </nav>
 
-            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100/80 text-coral-600 text-xs font-semibold mb-3">
-                        <span>🎙️</span>
-                        <span>English Presentation Practice</span>
+        <!-- DESKTOP LEFT SIDEBAR (Visible on >= md, matches user sketch) -->
+        <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 bg-white/85 backdrop-blur-xl border-r border-stone-200/80 sticky top-0 h-screen overflow-y-auto p-4 justify-between shadow-sm z-30">
+            <div class="space-y-4">
+                <!-- Project Brand Header -->
+                <div class="px-3 pt-2 pb-3 border-b border-stone-200/70">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl theme-bg-solid text-white flex items-center justify-center text-xl shadow-sm transition-colors duration-300">
+                            🍽️
+                        </div>
+                        <div>
+                            <h1 class="font-en font-extrabold text-stone-800 text-base leading-tight">Taste & Tell</h1>
+                            <p class="text-xs text-stone-500">เลือกบทพูดสมาชิก 6 คน</p>
+                        </div>
                     </div>
+                </div>
 
-                    <!-- Section Title with Pronunciation Above -->
-                    <div class="flex flex-wrap items-end gap-x-1.5 gap-y-2 leading-tight">
-                        <span class="text-xl sm:text-2xl font-bold text-stone-800 pb-1.5 mr-1">ช่วงที่ 2:</span>
+                <!-- 6 Member Tabs -->
+                <div id="desktop-tabs-container" class="space-y-2">
+                    <!-- Desktop sidebar tabs injected by JS -->
+                </div>
+            </div>
+
+            <!-- Sidebar Footer Tip -->
+            <div class="mt-6 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70 text-xs text-stone-500 leading-relaxed">
+                <div class="font-semibold text-stone-700 mb-1 flex items-center gap-1.5">
+                    <span>💡</span> เคล็ดลับการซ้อม
+                </div>
+                สลับแท็บซ้ายมือเพื่อซ้อมบทพูดของแต่ละคน สามารถคลิกฟังทีละคำ หรือปิดคำอ่านเพื่อทดสอบความจำได้
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 pb-16">
+            <div class="max-w-4xl mx-auto space-y-6">
+
+                <!-- Header Card -->
+                <header class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                    <!-- Decorative theme blobs -->
+                    <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full blur-3xl opacity-35 pointer-events-none theme-bg-solid transition-colors duration-500"></div>
+                    <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full blur-3xl opacity-20 pointer-events-none theme-bg-solid transition-colors duration-500"></div>
+
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-bg-light theme-text-dark text-xs font-semibold mb-3 transition-colors duration-300">
+                                <span>🎙️</span>
+                                <span id="header-badge-text">English Presentation Practice • Member 1</span>
+                            </div>
+
+                            <!-- Section Title with Pronunciation Above -->
+                            <div class="flex flex-wrap items-end gap-x-1.5 gap-y-2 leading-tight">
+                                <span id="section-prefix" class="text-xl sm:text-2xl font-bold text-stone-800 pb-1.5 mr-1">ช่วงที่ 1:</span>
+                                
+                                <span id="title-words-container" class="inline-flex flex-wrap items-end">
+                                    <!-- Title words injected by JS -->
+                                </span>
+
+                                <!-- Member Name Highlight Badge -->
+                                <span id="member-name-badge" class="inline-flex items-center px-3.5 py-1 ml-1.5 mb-1 rounded-xl font-bold text-lg sm:text-xl shadow-sm border-b-2 transition-colors duration-300">
+                                    (แน็ค)
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Hint Badge -->
+                        <div class="flex items-center gap-2 theme-bg-soft border theme-border theme-text-dark px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium self-start sm:self-center shadow-sm transition-colors duration-300">
+                            <span class="text-base">👆</span>
+                            <span>คลิกคำศัพท์เพื่อฟังทีละคำ</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Audio Player Control Bar -->
+                <section class="glass-card rounded-3xl p-5 sm:p-6 sticky top-14 md:top-3 z-30 border-stone-200/60">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         
-                        <span id="title-words-container" class="inline-flex flex-wrap items-end">
-                            <!-- Title words injected by JS -->
-                        </span>
+                        <!-- Play / Pause / Stop Buttons -->
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <button id="btn-play" onclick="togglePlayFull()" class="theme-btn-primary flex items-center justify-center gap-2.5 text-white font-semibold px-6 py-3 rounded-2xl transition-all active:scale-95 min-w-[150px]">
+                                <svg id="icon-play" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="icon-pause" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                <span id="btn-play-text">เล่นเสียงทั้งหมด</span>
+                            </button>
 
-                        <!-- Stylish Yellow Highlight for (ตูน) -->
-                        <span class="inline-flex items-center px-3.5 py-1 ml-1.5 mb-1 rounded-xl bg-yellow-300 text-stone-900 font-bold text-lg sm:text-xl shadow-sm border-b-2 border-yellow-500/60">
-                            (ตูน)
-                        </span>
+                            <button id="btn-stop" onclick="stopSpeech()" class="flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium px-4 py-3 rounded-2xl transition-all active:scale-95" title="หยุดเล่น">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+                                <span>หยุด</span>
+                            </button>
+
+                            <!-- Playing Indicator -->
+                            <div id="playing-indicator" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium ml-1">
+                                <div id="playing-waves" class="flex items-end gap-0.5 h-3.5">
+                                    <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
+                                    <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
+                                    <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
+                                </div>
+                                <span id="playing-status-text" class="ml-0.5">กำลังอ่าน...</span>
+                            </div>
+                        </div>
+
+                        <!-- Speed & Voice Controls -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <!-- Speed Selector -->
+                            <div class="flex items-center gap-1 bg-stone-100/90 p-1 rounded-xl">
+                                <button onclick="setSpeed(0.6)" data-speed="0.6" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">ช้ามาก (0.6x)</button>
+                                <button onclick="setSpeed(0.8)" data-speed="0.8" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">ช้า (0.8x)</button>
+                                <button onclick="setSpeed(1.0)" data-speed="1.0" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white theme-text shadow-sm transition-all">ปกติ (1.0x)</button>
+                                <button onclick="setSpeed(1.15)" data-speed="1.15" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">เร็ว (1.15x)</button>
+                            </div>
+
+                            <!-- Voice Dropdown -->
+                            <div class="relative flex-grow sm:flex-grow-0 min-w-[190px]">
+                                <select id="voice-select" class="w-full appearance-none bg-white border border-stone-200 text-stone-700 text-xs sm:text-sm rounded-xl pl-3.5 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-stone-300 cursor-pointer">
+                                    <option value="">กำลังโหลดเสียงภาษาอังกฤษ...</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-stone-400">
+                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Hint Badge -->
-                <div class="flex items-center gap-2 bg-amber-50 border border-amber-200/80 text-amber-800 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium self-start sm:self-center shadow-sm">
-                    <span class="text-base">👆</span>
-                    <span>คลิกที่คำศัพท์เพื่อฟังเสียงทีละคำ</span>
-                </div>
-            </div>
-        </header>
+                <!-- Main Script Card -->
+                <main class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                    
+                    <!-- Toolbar: Toggle Switches -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-200/70">
+                        <h2 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
+                            <span class="w-2.5 h-6 rounded-full theme-bg-solid inline-block transition-colors duration-300"></span>
+                            บทพูดนำเสนอ (Full Script)
+                        </h2>
 
-        <!-- Audio Player Control Bar -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 sticky top-3 z-30 border-orange-100/80">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                
-                <!-- Play / Pause / Stop Buttons -->
-                <div class="flex items-center gap-2.5 flex-wrap">
-                    <button id="btn-play" onclick="togglePlayFull()" class="flex items-center justify-center gap-2.5 bg-gradient-to-r from-coral-500 to-orange-500 hover:from-coral-600 hover:to-orange-600 text-white font-semibold px-6 py-3 rounded-2xl shadow-md shadow-orange-500/20 transition-all active:scale-95 min-w-[140px]">
-                        <svg id="icon-play" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        <svg id="icon-pause" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                        <span id="btn-play-text">เล่นเสียงทั้งหมด</span>
+                        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                            <!-- Toggle Pronunciation -->
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                <span class="text-xs sm:text-sm font-medium text-stone-600">แสดงคำอ่าน</span>
+                                <div class="relative inline-block w-11 h-6">
+                                    <input type="checkbox" id="toggle-pronunciation" checked onchange="togglePronunciation()" class="sr-only peer theme-toggle">
+                                    <div class="theme-toggle-track w-11 h-6 bg-stone-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                </div>
+                            </label>
+
+                            <!-- Toggle Translation -->
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                <span class="text-xs sm:text-sm font-medium text-stone-600">แสดงคำแปล</span>
+                                <div class="relative inline-block w-11 h-6">
+                                    <input type="checkbox" id="toggle-translation" checked onchange="toggleTranslation()" class="sr-only peer theme-toggle">
+                                    <div class="theme-toggle-track w-11 h-6 bg-stone-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Flowing Script Container -->
+                    <div id="script-container" class="py-2 leading-loose text-left">
+                        <!-- Words injected by JS -->
+                    </div>
+
+                    <!-- Thai Translation Box -->
+                    <div id="translation-box" class="theme-bg-soft border theme-border rounded-2xl p-5 transition-all duration-300">
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl mt-0.5">💡</span>
+                            <div>
+                                <h3 class="text-sm font-bold theme-text-dark mb-1">คำแปลภาษาไทย</h3>
+                                <p id="translation-text" class="text-sm sm:text-base text-stone-700 leading-relaxed">
+                                    <!-- Injected by JS -->
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Sentence-by-Sentence Practice Mode -->
+                <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
+                            <span class="w-2.5 h-6 rounded-full bg-amber-400 inline-block"></span>
+                            แยกฝึกทีละท่อน (Chunk Practice)
+                        </h2>
+                        <span class="text-xs text-stone-500 hidden sm:inline">กดปุ่มเพื่อฝึกออกเสียงเฉพาะท่อน</span>
+                    </div>
+
+                    <div id="chunks-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Chunk cards injected by JS -->
+                    </div>
+                </section>
+
+                <!-- Key Highlights Card (Customized per member) -->
+                <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                    <h2 id="summary-heading" class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
+                        <span class="w-2.5 h-6 rounded-full bg-emerald-500 inline-block"></span>
+                        สรุปประเด็นสำคัญในช่วงนี้ (Key Points)
+                    </h2>
+
+                    <div id="summary-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Summary cards injected by JS -->
+                    </div>
+                </section>
+
+                <!-- Prev / Next Member Quick Footer -->
+                <div class="flex items-center justify-between gap-4 pt-2">
+                    <button id="btn-prev-member" onclick="switchRelativeMember(-1)" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/90 hover:bg-white border border-stone-200 text-stone-700 text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                        <span>←</span>
+                        <span id="prev-member-label">ก่อนหน้า</span>
                     </button>
 
-                    <button id="btn-stop" onclick="stopSpeech()" class="flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium px-4 py-3 rounded-2xl transition-all active:scale-95" title="หยุดเล่น">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
-                        <span>หยุด</span>
-                    </button>
-
-                    <!-- Playing Indicator -->
-                    <div id="playing-indicator" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium ml-1">
-                        <div id="playing-waves" class="flex items-end gap-0.5 h-3.5">
-                            <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
-                            <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
-                            <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
-                        </div>
-                        <span id="playing-status-text" class="ml-0.5">กำลังอ่าน...</span>
-                    </div>
-                </div>
-
-                <!-- Speed & Voice Controls -->
-                <div class="flex flex-wrap items-center gap-3">
-                    <!-- Speed Selector -->
-                    <div class="flex items-center gap-1.5 bg-stone-100/90 p-1 rounded-xl">
-                        <button onclick="setSpeed(0.6)" data-speed="0.6" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">ช้ามาก (0.6x)</button>
-                        <button onclick="setSpeed(0.8)" data-speed="0.8" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">ช้า (0.8x)</button>
-                        <button onclick="setSpeed(1.0)" data-speed="1.0" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-coral-600 shadow-sm transition-all">ปกติ (1.0x)</button>
-                        <button onclick="setSpeed(1.15)" data-speed="1.15" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">เร็ว (1.15x)</button>
-                    </div>
-
-                    <!-- Voice Dropdown -->
-                    <div class="relative flex-grow sm:flex-grow-0 min-w-[180px]">
-                        <select id="voice-select" class="w-full appearance-none bg-white border border-stone-200 text-stone-700 text-xs sm:text-sm rounded-xl pl-3.5 pr-8 py-2 focus:outline-none focus:ring-2 focus:ring-coral-400/50 focus:border-coral-400 cursor-pointer">
-                            <option value="">กำลังโหลดเสียงภาษาอังกฤษ...</option>
-                        </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-stone-400">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Main Script Card -->
-        <main class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
-            
-            <!-- Toolbar: Toggle Switches -->
-            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-200/70">
-                <h2 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
-                    <span class="w-2.5 h-6 rounded-full bg-coral-500 inline-block"></span>
-                    บทพูดนำเสนอ (Full Script)
-                </h2>
-
-                <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-                    <!-- Toggle Pronunciation -->
-                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                        <span class="text-xs sm:text-sm font-medium text-stone-600">แสดงคำอ่าน</span>
-                        <div class="relative inline-block w-11 h-6">
-                            <input type="checkbox" id="toggle-pronunciation" checked onchange="togglePronunciation()" class="sr-only peer">
-                            <div class="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-coral-500"></div>
-                        </div>
-                    </label>
-
-                    <!-- Toggle Translation -->
-                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                        <span class="text-xs sm:text-sm font-medium text-stone-600">แสดงคำแปล</span>
-                        <div class="relative inline-block w-11 h-6">
-                            <input type="checkbox" id="toggle-translation" checked onchange="toggleTranslation()" class="sr-only peer">
-                            <div class="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-coral-500"></div>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Flowing Script Container -->
-            <div id="script-container" class="py-2 leading-loose text-left">
-                <!-- Words injected by JS -->
-            </div>
-
-            <!-- Thai Translation Box -->
-            <div id="translation-box" class="bg-gradient-to-r from-amber-50/90 to-orange-50/70 border border-amber-200/60 rounded-2xl p-5 transition-all duration-300">
-                <div class="flex items-start gap-3">
-                    <span class="text-xl mt-0.5">💡</span>
-                    <div>
-                        <h3 class="text-sm font-bold text-amber-900 mb-1">คำแปลภาษาไทย</h3>
-                        <p class="text-sm sm:text-base text-stone-700 leading-relaxed">
-                            มี 3 เมนูได้ที่ 1 ร่วมกัน เมนูละ 3 คน คือ ผัดกะเพรา ต้มยำกุ้ง และแกงส้ม ส่วนไก่ทอด ส้มตำ ข้าวผัด ได้เมนูละ 2 คน และต้มจืด หมูกระทะ ก๋วยเตี๋ยว ได้เมนูละ 1 คน
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- Sentence-by-Sentence Practice Mode -->
-        <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
-                    <span class="w-2.5 h-6 rounded-full bg-amber-400 inline-block"></span>
-                    แยกฝึกทีละท่อน (Chunk Practice)
-                </h2>
-                <span class="text-xs text-stone-500 hidden sm:inline">กดปุ่มลำโพงเพื่อฝึกออกเสียงเฉพาะท่อน</span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Chunk 1 -->
-                <div class="bg-white/90 border border-stone-200/80 hover:border-coral-300 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-md">
-                    <div>
-                        <div class="flex items-center justify-between mb-2.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">
-                                🥇 ท่อนที่ 1
-                            </span>
-                            <span class="text-xs font-medium text-stone-400">ที่ 1 ร่วมกัน 3 โหวต</span>
-                        </div>
-                        <p class="font-en text-sm font-semibold text-stone-800 leading-relaxed">
-                            "Three dishes tied for first place with three votes each: Pad Krapow, Tom Yum Goong, and Gaeng Som."
-                        </p>
-                    </div>
-                    <button onclick="playChunk(0)" class="w-full flex items-center justify-center gap-2 bg-orange-50 hover:bg-coral-500 text-coral-600 hover:text-white font-semibold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-colors active:scale-95">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        <span>ฟังท่อนที่ 1</span>
+                    <button id="btn-next-member" onclick="switchRelativeMember(1)" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/90 hover:bg-white border border-stone-200 text-stone-700 text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none">
+                        <span id="next-member-label">คนถัดไป</span>
+                        <span>→</span>
                     </button>
                 </div>
 
-                <!-- Chunk 2 -->
-                <div class="bg-white/90 border border-stone-200/80 hover:border-coral-300 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-md">
-                    <div>
-                        <div class="flex items-center justify-between mb-2.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold">
-                                🥈 ท่อนที่ 2
-                            </span>
-                            <span class="text-xs font-medium text-stone-400">2 โหวต</span>
-                        </div>
-                        <p class="font-en text-sm font-semibold text-stone-800 leading-relaxed">
-                            "Fried Chicken, Som Tam, and Fried Rice got two votes each,"
-                        </p>
-                    </div>
-                    <button onclick="playChunk(1)" class="w-full flex items-center justify-center gap-2 bg-orange-50 hover:bg-coral-500 text-coral-600 hover:text-white font-semibold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-colors active:scale-95">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        <span>ฟังท่อนที่ 2</span>
-                    </button>
-                </div>
-
-                <!-- Chunk 3 -->
-                <div class="bg-white/90 border border-stone-200/80 hover:border-coral-300 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-md">
-                    <div>
-                        <div class="flex items-center justify-between mb-2.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-100/80 text-orange-800 text-xs font-bold">
-                                🥉 ท่อนที่ 3
-                            </span>
-                            <span class="text-xs font-medium text-stone-400">1 โหวต</span>
-                        </div>
-                        <p class="font-en text-sm font-semibold text-stone-800 leading-relaxed">
-                            "while Clear Soup, Moo Kratha, and Noodles got one each."
-                        </p>
-                    </div>
-                    <button onclick="playChunk(2)" class="w-full flex items-center justify-center gap-2 bg-orange-50 hover:bg-coral-500 text-coral-600 hover:text-white font-semibold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-colors active:scale-95">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        <span>ฟังท่อนที่ 3</span>
-                    </button>
-                </div>
+                <!-- Footer -->
+                <footer class="text-center text-xs text-stone-400 pt-2">
+                    Taste and Tell Project • ขอให้สมาชิกทั้ง 6 คนพรีเซนต์อย่างมั่นใจและราบรื่นนะครับ ✨
+                </footer>
             </div>
-        </section>
-
-        <!-- Visual Findings Summary Card -->
-        <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
-            <h2 class="text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
-                <span class="w-2.5 h-6 rounded-full bg-emerald-500 inline-block"></span>
-                สรุปผลสำรวจเมนูยอดนิยม (Visual Summary)
-            </h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- 3 Votes -->
-                <div class="rounded-2xl bg-gradient-to-b from-amber-50 to-white border border-amber-200/80 p-5 shadow-sm">
-                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-amber-100">
-                        <span class="text-2xl">🥇</span>
-                        <div>
-                            <div class="font-bold text-amber-900 text-sm">3 โหวต (ที่ 1 ร่วมกัน)</div>
-                            <div class="text-xs text-amber-700/80 font-en">First Place Tie</div>
-                        </div>
-                    </div>
-                    <ul class="space-y-3 text-sm">
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-amber-100/60 shadow-sm">
-                            <span class="text-xl">🍛</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">ผัดกะเพรา</div>
-                                <div class="text-xs text-stone-500 font-en">Pad Krapow</div>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-amber-100/60 shadow-sm">
-                            <span class="text-xl">🍲</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">ต้มยำกุ้ง</div>
-                                <div class="text-xs text-stone-500 font-en">Tom Yum Goong</div>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-amber-100/60 shadow-sm">
-                            <span class="text-xl">🥘</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">แกงส้ม</div>
-                                <div class="text-xs text-stone-500 font-en">Gaeng Som</div>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- 2 Votes -->
-                <div class="rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200/80 p-5 shadow-sm">
-                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
-                        <span class="text-2xl">🥈</span>
-                        <div>
-                            <div class="font-bold text-slate-800 text-sm">2 โหวต</div>
-                            <div class="text-xs text-slate-500 font-en">Two Votes Each</div>
-                        </div>
-                    </div>
-                    <ul class="space-y-3 text-sm">
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm">
-                            <span class="text-xl">🍗</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">ไก่ทอด</div>
-                                <div class="text-xs text-stone-500 font-en">Fried Chicken</div>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm">
-                            <span class="text-xl">🥗</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">ส้มตำ</div>
-                                <div class="text-xs text-stone-500 font-en">Som Tam</div>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm">
-                            <span class="text-xl">🍚</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">ข้าวผัด</div>
-                                <div class="text-xs text-stone-500 font-en">Fried Rice</div>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- 1 Vote -->
-                <div class="rounded-2xl bg-gradient-to-b from-orange-50/70 to-white border border-orange-200/70 p-5 shadow-sm">
-                    <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-orange-100">
-                        <span class="text-2xl">🥉</span>
-                        <div>
-                            <div class="font-bold text-orange-900 text-sm">1 โหวต</div>
-                            <div class="text-xs text-orange-700/80 font-en">One Vote Each</div>
-                        </div>
-                    </div>
-                    <ul class="space-y-3 text-sm">
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-orange-100/60 shadow-sm">
-                            <span class="text-xl">🥣</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">ต้มจืด</div>
-                                <div class="text-xs text-stone-500 font-en">Clear Soup</div>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-orange-100/60 shadow-sm">
-                            <span class="text-xl">🥓</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">หมูกระทะ</div>
-                                <div class="text-xs text-stone-500 font-en">Moo Kratha</div>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-orange-100/60 shadow-sm">
-                            <span class="text-xl">🍜</span>
-                            <div>
-                                <div class="font-semibold text-stone-800">ก๋วยเตี๋ยว</div>
-                                <div class="text-xs text-stone-500 font-en">Noodles</div>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Footer -->
-        <footer class="text-center text-xs text-stone-400 pt-2">
-            ออกแบบมาเพื่อช่วยฝึกซ้อมการนำเสนอภาษาอังกฤษ • ขอให้ตูนพรีเซนต์อย่างมั่นใจและราบรื่นนะครับ ✨
-        </footer>
+        </div>
     </div>
 
     <script>
         // ==========================================
-        // 1. DATA DEFINITIONS
+        // 1. ALL 6 MEMBERS DATA & COLOR THEMES
         // ==========================================
-        const titleWords = [
-            { en: "Our", th: "อาว-เออร์", speak: "Our" },
-            { en: "Findings", th: "ไฟน์-ดิงส์", speak: "Findings" },
-            { en: "–", th: "", speak: "", isSymbol: true },
-            { en: "Part", th: "พาร์ท", speak: "Part" },
-            { en: "1", th: "วัน", speak: "one" }
-        ];
-
-        const scriptWords = [
-            { en: '"Three', th: "ทรี", speak: "Three" },
-            { en: "dishes", th: "ดิช-เชส", speak: "dishes" },
-            { en: "tied", th: "ไทด์", speak: "tied" },
-            { en: "for", th: "ฟอร์", speak: "for" },
-            { en: "first", th: "เฟิร์สท์", speak: "first" },
-            { en: "place", th: "เพลส", speak: "place" },
-            { en: "with", th: "วิธ", speak: "with" },
-            { en: "three", th: "ทรี", speak: "three" },
-            { en: "votes", th: "โวทส์", speak: "votes" },
-            { en: "each:", th: "อีช", speak: "each" },
-            { en: "Pad", th: "ผัด", speak: "Pad" },
-            { en: "Krapow,", th: "กะเพรา", speak: "Krapow" },
-            { en: "Tom", th: "ต้ม", speak: "Tom" },
-            { en: "Yum", th: "ยำ", speak: "Yum" },
-            { en: "Goong,", th: "กุ้ง", speak: "Goong" },
-            { en: "and", th: "แอนด์", speak: "and" },
-            { en: "Gaeng", th: "แกง", speak: "Gaeng" },
-            { en: "Som.", th: "ส้ม", speak: "Som" },
-            { en: "Fried", th: "ฟรายด์", speak: "Fried" },
-            { en: "Chicken,", th: "ชิค-เก้น", speak: "Chicken" },
-            { en: "Som", th: "ส้ม", speak: "Som" },
-            { en: "Tam,", th: "ตำ", speak: "Tam" },
-            { en: "and", th: "แอนด์", speak: "and" },
-            { en: "Fried", th: "ฟรายด์", speak: "Fried" },
-            { en: "Rice", th: "ไรซ์", speak: "Rice" },
-            { en: "got", th: "ก๊อท", speak: "got" },
-            { en: "two", th: "ทู", speak: "two" },
-            { en: "votes", th: "โวทส์", speak: "votes" },
-            { en: "each,", th: "อีช", speak: "each" },
-            { en: "while", th: "ไวล์", speak: "while" },
-            { en: "Clear", th: "เคลียร์", speak: "Clear" },
-            { en: "Soup,", th: "ซุป", speak: "Soup" },
-            { en: "Moo", th: "หมู", speak: "Moo" },
-            { en: "Kratha,", th: "กระทะ", speak: "Kratha" },
-            { en: "and", th: "แอนด์", speak: "and" },
-            { en: "Noodles", th: "นู้ด-เดิลส์", speak: "Noodles" },
-            { en: "got", th: "ก๊อท", speak: "got" },
-            { en: "one", th: "วัน", speak: "one" },
-            { en: 'each."', th: "อีช", speak: "each" }
-        ];
-
-        const chunks = [
+        const membersData = [
+            // ---------- MEMBER 1: แน็ค (Blue Theme) ----------
             {
-                text: "Three dishes tied for first place with three votes each: Pad Krapow, Tom Yum Goong, and Gaeng Som.",
-                startIdx: 0,
-                endIdx: 17
+                id: 1,
+                name: "แน็ค",
+                role: "Introduction",
+                sectionPrefix: "ช่วงที่ 1:",
+                duration: "ประมาณ 30-35 วินาที",
+                emoji: "👋",
+                theme: {
+                    primary: "#2563EB",
+                    primaryDark: "#1D4ED8",
+                    primaryLight: "#DBEAFE",
+                    soft: "#EFF6FF",
+                    border: "#BFDBFE",
+                    bg1: "#F8FAFC",
+                    bg2: "#EFF6FF",
+                    bg3: "#E0E7FF",
+                    shadow: "rgba(37, 99, 235, 0.24)",
+                    badgeBg: "#DBEAFE",
+                    badgeBorder: "#3B82F6",
+                    badgeText: "#1E3A8A"
+                },
+                titleWords: [
+                    { en: "Introduction", th: "อิน-โทร-ดัก-ชัน", speak: "Introduction" }
+                ],
+                scriptWords: [
+                    { en: '"Hello', th: "เฮล-โล่", speak: "Hello" },
+                    { en: "everyone!", th: "เอฟ-วรี-วัน", speak: "everyone" },
+                    { en: "Welcome", th: "เวล-คัม", speak: "Welcome" },
+                    { en: "to", th: "ทู", speak: "to" },
+                    { en: "our", th: "อาว-เออร์", speak: "our" },
+                    { en: "Taste", th: "เทสท์", speak: "Taste" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "Tell", th: "เทล", speak: "Tell" },
+                    { en: "project.", th: "พรอ-เจกท์", speak: "project" },
+                    { en: "Our", th: "อาว-เออร์", speak: "Our" },
+                    { en: "group", th: "กรุ๊ป", speak: "group" },
+                    { en: "interviewed", th: "อิน-เทอร์-วิวด์", speak: "interviewed" },
+                    { en: "18", th: "เอท-ทีน", speak: "eighteen" },
+                    { en: "people", th: "พี-เพิล", speak: "people" },
+                    { en: "face-to-face", th: "เฟซ-ทู-เฟซ", speak: "face to face" },
+                    { en: "about", th: "อะ-เบาท์", speak: "about" },
+                    { en: "their", th: "แดร์", speak: "their" },
+                    { en: "favorite", th: "เฟ-เวอ-ริท", speak: "favorite" },
+                    { en: "Thai", th: "ไทย", speak: "Thai" },
+                    { en: "dishes", th: "ดิช-เชส", speak: "dishes" },
+                    { en: "using", th: "ยูส-ซิง", speak: "using" },
+                    { en: "five", th: "ไฟฟ์", speak: "five" },
+                    { en: "English", th: "อิง-ลิช", speak: "English" },
+                    { en: "questions.", th: "เควส-ชันส์", speak: "questions" },
+                    { en: "Here", th: "เฮียร์", speak: "Here" },
+                    { en: "are", th: "อาร์", speak: "are" },
+                    { en: "the", th: "เดอะ", speak: "the" },
+                    { en: "photos", th: "โฟ-โทส", speak: "photos" },
+                    { en: "from", th: "ฟรอม", speak: "from" },
+                    { en: "all", th: "ออล", speak: "all" },
+                    { en: "18", th: "เอท-ทีน", speak: "eighteen" },
+                    { en: "interviews", th: "อิน-เทอร์-วิวส์", speak: "interviews" },
+                    { en: "conducted", th: "คอน-ดัก-เทด", speak: "conducted" },
+                    { en: "by", th: "บาย", speak: "by" },
+                    { en: "our", th: "อาว-เออร์", speak: "our" },
+                    { en: "six", th: "ซิกซ์", speak: "six" },
+                    { en: "members.", th: "เมม-เบอร์ส", speak: "members" },
+                    { en: "Let's", th: "เลทส์", speak: "Let's" },
+                    { en: "see", th: "ซี", speak: "see" },
+                    { en: "which", th: "วิช", speak: "which" },
+                    { en: "dishes", th: "ดิช-เชส", speak: "dishes" },
+                    { en: "are", th: "อาร์", speak: "are" },
+                    { en: "the", th: "เดอะ", speak: "the" },
+                    { en: "most", th: "โมสท์", speak: "most" },
+                    { en: "popular", th: "พอพ-พิว-ลาร์", speak: "popular" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "which", th: "วิช", speak: "which" },
+                    { en: "one", th: "วัน", speak: "one" },
+                    { en: "we", th: "วี", speak: "we" },
+                    { en: 'recommend!"', th: "เรค-คอม-เมนด์", speak: "recommend" }
+                ],
+                chunks: [
+                    { label: "ท่อนที่ 1", sub: "ทักทาย & เปิดโครงงาน", emoji: "👋", startIdx: 0, endIdx: 8 },
+                    { label: "ท่อนที่ 2", sub: "วิธีการสัมภาษณ์ 18 คน", emoji: "🎤", startIdx: 9, endIdx: 23 },
+                    { label: "ท่อนที่ 3", sub: "ภาพรวม & เข้าสู่เนื้อหา", emoji: "📸", startIdx: 24, endIdx: 49 }
+                ],
+                translation: "สวัสดีทุกคนครับ/ค่ะ ยินดีต้อนรับสู่โครงงาน Taste and Tell กลุ่มของเราได้สัมภาษณ์แบบพบหน้า 18 คนเกี่ยวกับอาหารไทยจานโปรดด้วยคำถามภาษาอังกฤษ 5 ข้อ นี่คือภาพการสัมภาษณ์ทั้ง 18 คนจากสมาชิกทั้ง 6 คน มาดูกันว่าเมนูไหนฮิตที่สุดและเราจะแนะนำเมนูอะไรครับ/ค่ะ!",
+                summaryTitle: "ข้อมูลโครงงานช่วงเกริ่นนำ (Project Overview)",
+                summaryCards: [
+                    { icon: "👥", title: "สัมภาษณ์ 18 คน", sub: "18 People Face-to-Face", desc: "สัมภาษณ์แบบพบหน้าโดยตรงโดยสมาชิกทั้ง 6 คน" },
+                    { icon: "❓", title: "คำถามภาษาอังกฤษ 5 ข้อ", sub: "5 English Questions", desc: "สอบถามเกี่ยวกับเมนูอาหารไทยจานโปรดและเหตุผล" },
+                    { icon: "🎯", title: "เป้าหมายโครงงาน", sub: "Taste and Tell", desc: "ค้นหาเมนูยอดฮิตและคัดเลือก 1 เมนูมาแนะนำ" }
+                ]
             },
+
+            // ---------- MEMBER 2: ตูน (Coral Orange Theme) ----------
             {
-                text: "Fried Chicken, Som Tam, and Fried Rice got two votes each,",
-                startIdx: 18,
-                endIdx: 28
+                id: 2,
+                name: "ตูน",
+                role: "Our Findings – Part 1",
+                sectionPrefix: "ช่วงที่ 2:",
+                duration: "สรุปผลโหวตเมนูยอดนิยม",
+                emoji: "📊",
+                theme: {
+                    primary: "#F25C3B",
+                    primaryDark: "#D94323",
+                    primaryLight: "#FFEDD5",
+                    soft: "#FFF7ED",
+                    border: "#FED7AA",
+                    bg1: "#FFFBF5",
+                    bg2: "#FFF0E5",
+                    bg3: "#FCECE3",
+                    shadow: "rgba(242, 92, 59, 0.24)",
+                    badgeBg: "#FEF08A",
+                    badgeBorder: "#EAB308",
+                    badgeText: "#1C1917"
+                },
+                titleWords: [
+                    { en: "Our", th: "อาว-เออร์", speak: "Our" },
+                    { en: "Findings", th: "ไฟน์-ดิงส์", speak: "Findings" },
+                    { en: "–", th: "", speak: "", isSymbol: true },
+                    { en: "Part", th: "พาร์ท", speak: "Part" },
+                    { en: "1", th: "วัน", speak: "one" }
+                ],
+                scriptWords: [
+                    { en: '"Three', th: "ทรี", speak: "Three" },
+                    { en: "dishes", th: "ดิช-เชส", speak: "dishes" },
+                    { en: "tied", th: "ไทด์", speak: "tied" },
+                    { en: "for", th: "ฟอร์", speak: "for" },
+                    { en: "first", th: "เฟิร์สท์", speak: "first" },
+                    { en: "place", th: "เพลส", speak: "place" },
+                    { en: "with", th: "วิธ", speak: "with" },
+                    { en: "three", th: "ทรี", speak: "three" },
+                    { en: "votes", th: "โวทส์", speak: "votes" },
+                    { en: "each:", th: "อีช", speak: "each" },
+                    { en: "Pad", th: "ผัด", speak: "Pad" },
+                    { en: "Krapow,", th: "กะเพรา", speak: "Krapow" },
+                    { en: "Tom", th: "ต้ม", speak: "Tom" },
+                    { en: "Yum", th: "ยำ", speak: "Yum" },
+                    { en: "Goong,", th: "กุ้ง", speak: "Goong" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "Gaeng", th: "แกง", speak: "Gaeng" },
+                    { en: "Som.", th: "ส้ม", speak: "Som" },
+                    { en: "Fried", th: "ฟรายด์", speak: "Fried" },
+                    { en: "Chicken,", th: "ชิค-เก้น", speak: "Chicken" },
+                    { en: "Som", th: "ส้ม", speak: "Som" },
+                    { en: "Tam,", th: "ตำ", speak: "Tam" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "Fried", th: "ฟรายด์", speak: "Fried" },
+                    { en: "Rice", th: "ไรซ์", speak: "Rice" },
+                    { en: "got", th: "ก๊อท", speak: "got" },
+                    { en: "two", th: "ทู", speak: "two" },
+                    { en: "votes", th: "โวทส์", speak: "votes" },
+                    { en: "each,", th: "อีช", speak: "each" },
+                    { en: "while", th: "ไวล์", speak: "while" },
+                    { en: "Clear", th: "เคลียร์", speak: "Clear" },
+                    { en: "Soup,", th: "ซุป", speak: "Soup" },
+                    { en: "Moo", th: "หมู", speak: "Moo" },
+                    { en: "Kratha,", th: "กระทะ", speak: "Kratha" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "Noodles", th: "นู้ด-เดิลส์", speak: "Noodles" },
+                    { en: "got", th: "ก๊อท", speak: "got" },
+                    { en: "one", th: "วัน", speak: "one" },
+                    { en: 'each."', th: "อีช", speak: "each" }
+                ],
+                chunks: [
+                    { label: "ท่อนที่ 1", sub: "ที่ 1 ร่วมกัน 3 โหวต", emoji: "🥇", startIdx: 0, endIdx: 17 },
+                    { label: "ท่อนที่ 2", sub: "เมนูที่ได้ 2 โหวต", emoji: "🥈", startIdx: 18, endIdx: 28 },
+                    { label: "ท่อนที่ 3", sub: "เมนูที่ได้ 1 โหวต", emoji: "🥉", startIdx: 29, endIdx: 38 }
+                ],
+                translation: "มี 3 เมนูได้ที่ 1 ร่วมกัน เมนูละ 3 คน คือ ผัดกะเพรา ต้มยำกุ้ง และแกงส้ม ส่วนไก่ทอด ส้มตำ ข้าวผัด ได้เมนูละ 2 คน และต้มจืด หมูกระทะ ก๋วยเตี๋ยว ได้เมนูละ 1 คน",
+                summaryTitle: "สรุปผลโหวตเมนูยอดนิยม (Vote Results)",
+                summaryCards: [
+                    { icon: "🥇", title: "3 โหวต (ที่ 1 ร่วมกัน)", sub: "First Place Tie", desc: "🍛 ผัดกะเพรา • 🍲 ต้มยำกุ้ง • 🥘 แกงส้ม" },
+                    { icon: "🥈", title: "2 โหวต", sub: "Two Votes Each", desc: "🍗 ไก่ทอด • 🥗 ส้มตำ • 🍚 ข้าวผัด" },
+                    { icon: "🥉", title: "1 โหวต", sub: "One Vote Each", desc: "🥣 ต้มจืด • 🥓 หมูกระทะ • 🍜 ก๋วยเตี๋ยว" }
+                ]
             },
+
+            // ---------- MEMBER 3: เปรม (Emerald Green Theme) ----------
             {
-                text: "while Clear Soup, Moo Kratha, and Noodles got one each.",
-                startIdx: 29,
-                endIdx: 38
+                id: 3,
+                name: "เปรม",
+                role: "Our Findings – Part 2",
+                sectionPrefix: "ช่วงที่ 3:",
+                duration: "เหตุผลและความถี่ในการกิน",
+                emoji: "🌿",
+                theme: {
+                    primary: "#059669",
+                    primaryDark: "#047857",
+                    primaryLight: "#D1FAE5",
+                    soft: "#ECFDF5",
+                    border: "#A7F3D0",
+                    bg1: "#F7FEFA",
+                    bg2: "#ECFDF5",
+                    bg3: "#D1FAE5",
+                    shadow: "rgba(5, 150, 105, 0.24)",
+                    badgeBg: "#A7F3D0",
+                    badgeBorder: "#10B981",
+                    badgeText: "#064E3B"
+                },
+                titleWords: [
+                    { en: "Our", th: "อาว-เออร์", speak: "Our" },
+                    { en: "Findings", th: "ไฟน์-ดิงส์", speak: "Findings" },
+                    { en: "–", th: "", speak: "", isSymbol: true },
+                    { en: "Part", th: "พาร์ท", speak: "Part" },
+                    { en: "2", th: "ทู", speak: "two" }
+                ],
+                scriptWords: [
+                    { en: '"People', th: "พี-เพิล", speak: "People" },
+                    { en: "love", th: "เลิฟ", speak: "love" },
+                    { en: "Pad", th: "ผัด", speak: "Pad" },
+                    { en: "Krapow", th: "กะเพรา", speak: "Krapow" },
+                    { en: "because", th: "บี-คอส", speak: "because" },
+                    { en: "it", th: "อิท", speak: "it" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "quick", th: "ควิก", speak: "quick" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "spicy,", th: "สไป-ซี่", speak: "spicy" },
+                    { en: "Tom", th: "ต้ม", speak: "Tom" },
+                    { en: "Yum", th: "ยำ", speak: "Yum" },
+                    { en: "Goong", th: "กุ้ง", speak: "Goong" },
+                    { en: "for", th: "ฟอร์", speak: "for" },
+                    { en: "its", th: "อิทส์", speak: "its" },
+                    { en: "balanced", th: "แบ-ลานซ์ด", speak: "balanced" },
+                    { en: "taste,", th: "เทสท์", speak: "taste" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "Gaeng", th: "แกง", speak: "Gaeng" },
+                    { en: "Som", th: "ส้ม", speak: "Som" },
+                    { en: "for", th: "ฟอร์", speak: "for" },
+                    { en: "its", th: "อิทส์", speak: "its" },
+                    { en: "sour", th: "ซาว-เออร์", speak: "sour" },
+                    { en: "flavor.", th: "เฟล-เวอร์", speak: "flavor" },
+                    { en: "All", th: "ออล", speak: "All" },
+                    { en: "18", th: "เอท-ทีน", speak: "eighteen" },
+                    { en: "people", th: "พี-เพิล", speak: "people" },
+                    { en: "eat", th: "อีท", speak: "eat" },
+                    { en: "with", th: "วิธ", speak: "with" },
+                    { en: "their", th: "แดร์", speak: "their" },
+                    { en: "family.", th: "แฟม-มิ-ลี่", speak: "family" },
+                    { en: "Gaeng", th: "แกง", speak: "Gaeng" },
+                    { en: "Som", th: "ส้ม", speak: "Som" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "eaten", th: "อีท-เทิน", speak: "eaten" },
+                    { en: "daily,", th: "เด-ลี่", speak: "daily" },
+                    { en: "Pad", th: "ผัด", speak: "Pad" },
+                    { en: "Krapow", th: "กะเพรา", speak: "Krapow" },
+                    { en: "three", th: "ทรี", speak: "three" },
+                    { en: "days", th: "เดย์ส", speak: "days" },
+                    { en: "a", th: "อะ", speak: "a" },
+                    { en: "week,", th: "วีค", speak: "week" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "Tom", th: "ต้ม", speak: "Tom" },
+                    { en: "Yum", th: "ยำ", speak: "Yum" },
+                    { en: "Goong", th: "กุ้ง", speak: "Goong" },
+                    { en: 'rarely."', th: "แรร์-ลี่", speak: "rarely" }
+                ],
+                chunks: [
+                    { label: "ท่อนที่ 1", sub: "เหตุผลที่ชอบ 3 เมนูหลัก", emoji: "🌶️", startIdx: 0, endIdx: 23 },
+                    { label: "ท่อนที่ 2", sub: "ทานร่วมกับครอบครัว", emoji: "👨‍👩‍👧‍👦", startIdx: 24, endIdx: 30 },
+                    { label: "ท่อนที่ 3", sub: "ความถี่ในการรับประทาน", emoji: "📅", startIdx: 31, endIdx: 46 }
+                ],
+                translation: "คนชอบผัดกะเพราเพราะทำเร็วและเผ็ด ต้มยำกุ้งเพราะรสกลมกล่อม ส่วนแกงส้มเพราะรสเปรี้ยว ทั้ง 18 คนกินอาหารจานโปรดกับครอบครัว โดยแกงส้มกินทุกวัน ผัดกะเพรา 3 วันต่อสัปดาห์ และต้มยำกุ้งนานๆ กินทีครับ/ค่ะ",
+                summaryTitle: "เหตุผลและความถี่ในการกิน (Taste & Frequency)",
+                summaryCards: [
+                    { icon: "🍛", title: "ผัดกะเพรา (Pad Krapow)", sub: "3 วัน / สัปดาห์", desc: "ชอบเพราะทำเร็วและรสชาติเผ็ดจัดจ้าน (Quick & Spicy)" },
+                    { icon: "🥘", title: "แกงส้ม (Gaeng Som)", sub: "กินทุกวัน (Daily)", desc: "ชอบเพราะรสเปรี้ยวอร่อยถูกปาก (Sour Flavor)" },
+                    { icon: "🍲", title: "ต้มยำกุ้ง (Tom Yum Goong)", sub: "นานๆ กินที (Rarely)", desc: "ชอบเพราะรสชาติกลมกล่อม (Balanced Taste)" }
+                ]
+            },
+
+            // ---------- MEMBER 4: ต้น (Purple / Violet Theme) ----------
+            {
+                id: 4,
+                name: "ต้น",
+                role: "Our Discovery & Decision",
+                sectionPrefix: "ช่วงที่ 4:",
+                duration: "การค้นพบและการตัดสินใจ",
+                emoji: "💡",
+                theme: {
+                    primary: "#7C3AED",
+                    primaryDark: "#6D28D9",
+                    primaryLight: "#EDE9FE",
+                    soft: "#F5F3FF",
+                    border: "#DDD6FE",
+                    bg1: "#FAF9FF",
+                    bg2: "#F5F3FF",
+                    bg3: "#EDE9FE",
+                    shadow: "rgba(124, 58, 237, 0.24)",
+                    badgeBg: "#DDD6FE",
+                    badgeBorder: "#8B5CF6",
+                    badgeText: "#4C1D95"
+                },
+                titleWords: [
+                    { en: "Our", th: "อาว-เออร์", speak: "Our" },
+                    { en: "Discovery", th: "ดิส-คัฟ-เวอ-รี่", speak: "Discovery" },
+                    { en: "&", th: "แอนด์", speak: "and" },
+                    { en: "Decision", th: "ดิ-ซิ-ชัน", speak: "Decision" }
+                ],
+                scriptWords: [
+                    { en: '"We', th: "วี", speak: "We" },
+                    { en: "found", th: "ฟาวด์", speak: "found" },
+                    { en: "that", th: "แดท", speak: "that" },
+                    { en: "Pad", th: "ผัด", speak: "Pad" },
+                    { en: "Krapow", th: "กะเพรา", speak: "Krapow" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "eaten", th: "อีท-เทิน", speak: "eaten" },
+                    { en: "more", th: "มอร์", speak: "more" },
+                    { en: "often", th: "ออฟ-เฟิน", speak: "often" },
+                    { en: "than", th: "แดน", speak: "than" },
+                    { en: "Tom", th: "ต้ม", speak: "Tom" },
+                    { en: "Yum", th: "ยำ", speak: "Yum" },
+                    { en: "Goong,", th: "กุ้ง", speak: "Goong" },
+                    { en: "even", th: "อี-เวิน", speak: "even" },
+                    { en: "though", th: "โด", speak: "though" },
+                    { en: "they", th: "เดย์", speak: "they" },
+                    { en: "got", th: "ก๊อท", speak: "got" },
+                    { en: "the", th: "เดอะ", speak: "the" },
+                    { en: "same", th: "เซม", speak: "same" },
+                    { en: "votes.", th: "โวทส์", speak: "votes" },
+                    { en: "So,", th: "โซ", speak: "So" },
+                    { en: "our", th: "อาว-เออร์", speak: "our" },
+                    { en: "group", th: "กรุ๊ป", speak: "group" },
+                    { en: "chose", th: "โชส", speak: "chose" },
+                    { en: "Pad", th: "ผัด", speak: "Pad" },
+                    { en: "Krapow", th: "กะเพรา", speak: "Krapow" },
+                    { en: "to", th: "ทู", speak: "to" },
+                    { en: "recommend.", th: "เรค-คอม-เมนด์", speak: "recommend" },
+                    { en: "It", th: "อิท", speak: "It" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "one", th: "วัน", speak: "one" },
+                    { en: "of", th: "ออฟ", speak: "of" },
+                    { en: "the", th: "เดอะ", speak: "the" },
+                    { en: "top", th: "ท็อป", speak: "top" },
+                    { en: "dishes,", th: "ดิช-เชส", speak: "dishes" },
+                    { en: "easy", th: "อี-ซี่", speak: "easy" },
+                    { en: "to", th: "ทู", speak: "to" },
+                    { en: "cook,", th: "คุก", speak: "cook" },
+                    { en: "delicious,", th: "ดิ-ลิ-เชียส", speak: "delicious" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "can", th: "แคน", speak: "can" },
+                    { en: "be", th: "บี", speak: "be" },
+                    { en: "enjoyed", th: "เอน-จอยด์", speak: "enjoyed" },
+                    { en: "by", th: "บาย", speak: "by" },
+                    { en: 'everyone."', th: "เอฟ-วรี-วัน", speak: "everyone" }
+                ],
+                chunks: [
+                    { label: "ท่อนที่ 1", sub: "ข้อค้นพบเรื่องความถี่", emoji: "🔍", startIdx: 0, endIdx: 19 },
+                    { label: "ท่อนที่ 2", sub: "การตัดสินใจเลือกเมนู", emoji: "✅", startIdx: 20, endIdx: 27 },
+                    { label: "ท่อนที่ 3", sub: "จุดเด่นของผัดกะเพรา", emoji: "⭐", startIdx: 28, endIdx: 44 }
+                ],
+                translation: "เราพบว่าคนกินผัดกะเพราบ่อยกว่าต้มยำกุ้ง แม้จะได้คะแนนเท่ากัน กลุ่มเราจึงเลือก ข้าวผัดกะเพรา มาแนะนำ เพราะติดอันดับต้นๆ ทำง่าย อร่อย และทุกคนทานได้ครับ/ค่ะ",
+                summaryTitle: "สรุปการตัดสินใจของกลุ่ม (Key Decision)",
+                summaryCards: [
+                    { icon: "🔍", title: "สิ่งที่ค้นพบ", sub: "Eaten More Often", desc: "ผัดกะเพราถูกกินบ่อยกว่าต้มยำกุ้งแม้โหวตเท่ากัน" },
+                    { icon: "🏆", title: "เมนูที่เลือกแนะนำ", sub: "Pad Krapow", desc: "กลุ่มตัดสินใจเลือก 'ข้าวผัดกะเพรา' เป็นเมนูไฮไลต์" },
+                    { icon: "✨", title: "เหตุผล 3 ข้อ", sub: "Easy, Delicious, For All", desc: "ติดอันดับต้นๆ ทำง่าย อร่อย และทุกคนทานได้" }
+                ]
+            },
+
+            // ---------- MEMBER 5: นุ่น (Rose / Pink Theme) ----------
+            {
+                id: 5,
+                name: "นุ่น",
+                role: "Food Recommendation",
+                sectionPrefix: "ช่วงที่ 5:",
+                duration: "แนะนำเมนูและข้อมูลอ้างอิง",
+                emoji: "⭐",
+                theme: {
+                    primary: "#E11D48",
+                    primaryDark: "#BE123C",
+                    primaryLight: "#FFE4E6",
+                    soft: "#FFF1F2",
+                    border: "#FECDD3",
+                    bg1: "#FFF9FA",
+                    bg2: "#FFF1F2",
+                    bg3: "#FFE4E6",
+                    shadow: "rgba(225, 29, 72, 0.24)",
+                    badgeBg: "#FECDD3",
+                    badgeBorder: "#F43F5E",
+                    badgeText: "#881337"
+                },
+                titleWords: [
+                    { en: "Food", th: "ฟู้ด", speak: "Food" },
+                    { en: "Recommendation", th: "เรค-คอม-เมน-เด-ชัน", speak: "Recommendation" }
+                ],
+                scriptWords: [
+                    { en: '"According', th: "อะ-คอร์ด-ดิง", speak: "According" },
+                    { en: "to", th: "ทู", speak: "to" },
+                    { en: "TasteAtlas,", th: "เทสท์-แอท-ลาส", speak: "Taste Atlas" },
+                    { en: "Pad", th: "ผัด", speak: "Pad" },
+                    { en: "Krapow", th: "กะเพรา", speak: "Krapow" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "made", th: "เมด", speak: "made" },
+                    { en: "with", th: "วิธ", speak: "with" },
+                    { en: "meat,", th: "มีท", speak: "meat" },
+                    { en: "garlic,", th: "การ์-ลิค", speak: "garlic" },
+                    { en: "chilies,", th: "ชิล-ลีส์", speak: "chilies" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "holy", th: "โฮ-ลี่", speak: "holy" },
+                    { en: "basil,", th: "เบ-ซิล", speak: "basil" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "served", th: "เสิร์ฟด์", speak: "served" },
+                    { en: "with", th: "วิธ", speak: "with" },
+                    { en: "rice", th: "ไรซ์", speak: "rice" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "a", th: "อะ", speak: "a" },
+                    { en: "fried", th: "ฟรายด์", speak: "fried" },
+                    { en: "egg.", th: "เอก", speak: "egg" },
+                    { en: "It", th: "อิท", speak: "It" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "also", th: "ออล-โซ", speak: "also" },
+                    { en: "ranked", th: "แรงค์ด", speak: "ranked" },
+                    { en: "the", th: "เดอะ", speak: "the" },
+                    { en: "number", th: "นัม-เบอร์", speak: "number" },
+                    { en: "one", th: "วัน", speak: "one" },
+                    { en: "Thai", th: "ไทย", speak: "Thai" },
+                    { en: "stir-fry.", th: "สเตอร์-ฟราย", speak: "stir fry" },
+                    { en: "MICHELIN", th: "มิช-ลิน", speak: "Michelin" },
+                    { en: "Guide", th: "ไกด์", speak: "Guide" },
+                    { en: "Thailand", th: "ไทย-แลนด์", speak: "Thailand" },
+                    { en: "calls", th: "คอลส์", speak: "calls" },
+                    { en: "it", th: "อิท", speak: "it" },
+                    { en: "a", th: "อะ", speak: "a" },
+                    { en: "quick", th: "ควิก", speak: "quick" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "delicious", th: "ดิ-ลิ-เชียส", speak: "delicious" },
+                    { en: "dish.", th: "ดิช", speak: "dish" },
+                    { en: "You", th: "ยู", speak: "You" },
+                    { en: "should", th: "ชูด", speak: "should" },
+                    { en: "try", th: "ทราย", speak: "try" },
+                    { en: "it!", th: "อิท", speak: "it" },
+                    { en: "If", th: "อิฟ", speak: "If" },
+                    { en: "you", th: "ยู", speak: "you" },
+                    { en: "don't", th: "โดนท์", speak: "don't" },
+                    { en: "eat", th: "อีท", speak: "eat" },
+                    { en: "spicy", th: "สไป-ซี่", speak: "spicy" },
+                    { en: "food,", th: "ฟู้ด", speak: "food" },
+                    { en: "you", th: "ยู", speak: "you" },
+                    { en: "could", th: "คูด", speak: "could" },
+                    { en: "ask", th: "อาสค์", speak: "ask" },
+                    { en: "for", th: "ฟอร์", speak: "for" },
+                    { en: "less", th: "เลส", speak: "less" },
+                    { en: 'chili."', th: "ชิล-ลี่", speak: "chili" }
+                ],
+                chunks: [
+                    { label: "ท่อนที่ 1", sub: "ส่วนผสมจาก TasteAtlas", emoji: "🍳", startIdx: 0, endIdx: 22 },
+                    { label: "ท่อนที่ 2", sub: "อันดับ 1 & MICHELIN Guide", emoji: "🏅", startIdx: 23, endIdx: 41 },
+                    { label: "ท่อนที่ 3", sub: "คำแนะนำสำหรับคนไม่กินเผ็ด", emoji: "🌶️", startIdx: 42, endIdx: 57 }
+                ],
+                translation: "จาก TasteAtlas ผัดกะเพราทำจากเนื้อสัตว์ กระเทียม พริก และใบกะเพรา เสิร์ฟคู่ข้าวกับไข่ดาว และติดอันดับ 1 เมนูผัดของไทย ส่วน MICHELIN Guide Thailand บอกว่าทำเร็วและอร่อย คุณควรลองนะครับ/ค่ะ ถ้าไม่กินเผ็ดก็สั่งลดพริกได้",
+                summaryTitle: "ข้อมูลอ้างอิงและส่วนผสม (TasteAtlas & MICHELIN)",
+                summaryCards: [
+                    { icon: "🧄", title: "ส่วนผสมหลัก", sub: "Meat, Garlic, Chili, Basil", desc: "เนื้อสัตว์ กระเทียม พริก ใบกะเพรา เสิร์ฟพร้อมข้าวและไข่ดาว" },
+                    { icon: "🥇", title: "อันดับ 1 ของไทย", sub: "TasteAtlas & MICHELIN", desc: "เมนูผัดอันดับ 1 ของไทย และมิชลินไกด์ยกให้เป็นเมนูทำเร็วแสนอร่อย" },
+                    { icon: "💬", title: "ทิปส์การสั่ง", sub: "Ask for Less Chili", desc: "หากไม่ทานเผ็ด สามารถบอกร้านให้ลดพริกได้" }
+                ]
+            },
+
+            // ---------- MEMBER 6: แก้ม (Cyan / Teal Theme) ----------
+            {
+                id: 6,
+                name: "แก้ม",
+                role: "Closing",
+                sectionPrefix: "ช่วงที่ 6:",
+                duration: "สรุปจบและกล่าวขอบคุณ",
+                emoji: "🎉",
+                theme: {
+                    primary: "#0891B2",
+                    primaryDark: "#0E7490",
+                    primaryLight: "#CFFAFE",
+                    soft: "#ECFEFF",
+                    border: "#A5F3FC",
+                    bg1: "#F7FEFF",
+                    bg2: "#ECFEFF",
+                    bg3: "#CFFAFE",
+                    shadow: "rgba(8, 145, 178, 0.24)",
+                    badgeBg: "#A5F3FC",
+                    badgeBorder: "#06B6D4",
+                    badgeText: "#164E63"
+                },
+                titleWords: [
+                    { en: "Closing", th: "โคลส-ซิง", speak: "Closing" }
+                ],
+                scriptWords: [
+                    { en: '"To', th: "ทู", speak: "To" },
+                    { en: "sum", th: "ซัม", speak: "sum" },
+                    { en: "up,", th: "อัพ", speak: "up" },
+                    { en: "all", th: "ออล", speak: "all" },
+                    { en: "18", th: "เอท-ทีน", speak: "eighteen" },
+                    { en: "people", th: "พี-เพิล", speak: "people" },
+                    { en: "recommend", th: "เรค-คอม-เมนด์", speak: "recommend" },
+                    { en: "their", th: "แดร์", speak: "their" },
+                    { en: "favorite", th: "เฟ-เวอ-ริท", speak: "favorite" },
+                    { en: "dish", th: "ดิช", speak: "dish" },
+                    { en: "to", th: "ทู", speak: "to" },
+                    { en: "share", th: "แชร์", speak: "share" },
+                    { en: "its", th: "อิทส์", speak: "its" },
+                    { en: "delicious", th: "ดิ-ลิ-เชียส", speak: "delicious" },
+                    { en: "taste,", th: "เทสท์", speak: "taste" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "we", th: "วี", speak: "we" },
+                    { en: "highly", th: "ไฮ-ลี่", speak: "highly" },
+                    { en: "recommend", th: "เรค-คอม-เมนด์", speak: "recommend" },
+                    { en: "Pad", th: "ผัด", speak: "Pad" },
+                    { en: "Krapow!", th: "กะเพรา", speak: "Krapow" },
+                    { en: "It", th: "อิท", speak: "It" },
+                    { en: "is", th: "อิส", speak: "is" },
+                    { en: "easy", th: "อี-ซี่", speak: "easy" },
+                    { en: "to", th: "ทู", speak: "to" },
+                    { en: "make,", th: "เมค", speak: "make" },
+                    { en: "delicious,", th: "ดิ-ลิ-เชียส", speak: "delicious" },
+                    { en: "and", th: "แอนด์", speak: "and" },
+                    { en: "great", th: "เกรท", speak: "great" },
+                    { en: "for", th: "ฟอร์", speak: "for" },
+                    { en: "everyone—", th: "เอฟ-วรี-วัน", speak: "everyone" },
+                    { en: "especially", th: "เอส-เพ-เชียล-ลี่", speak: "especially" },
+                    { en: "with", th: "วิธ", speak: "with" },
+                    { en: "a", th: "อะ", speak: "a" },
+                    { en: "fried", th: "ฟรายด์", speak: "fried" },
+                    { en: "egg.", th: "เอก", speak: "egg" },
+                    { en: "Thank", th: "แธงค์", speak: "Thank" },
+                    { en: "you", th: "ยู", speak: "you" },
+                    { en: "for", th: "ฟอร์", speak: "for" },
+                    { en: "watching.", th: "วอทช์-ชิง", speak: "watching" },
+                    { en: 'Goodbye!"', th: "กู๊ด-บาย", speak: "Goodbye" }
+                ],
+                chunks: [
+                    { label: "ท่อนที่ 1", sub: "สรุปภาพรวม & แนะนำเมนู", emoji: "📌", startIdx: 0, endIdx: 20 },
+                    { label: "ท่อนที่ 2", sub: "ย้ำความอร่อยกับไข่ดาว", emoji: "🍳", startIdx: 21, endIdx: 35 },
+                    { label: "ท่อนที่ 3", sub: "กล่าวขอบคุณและอำลา", emoji: "🙏", startIdx: 36, endIdx: 40 }
+                ],
+                translation: "โดยสรุป ทั้ง 18 คนต่างแนะนำจานโปรดเพื่อส่งต่อความอร่อย และพวกเราก็ขอแนะนำข้าวผัดกะเพราครับ/ค่ะ เพราะทำง่าย อร่อย และเหมาะกับทุกคน โดยเฉพาะเมื่อกินคู่กับไข่ดาว ขอบคุณที่รับชม สวัสดีครับ/ค่ะ!",
+                summaryTitle: "สรุปจบการนำเสนอ (Closing Highlights)",
+                summaryCards: [
+                    { icon: "❤️", title: "ส่งต่อความอร่อย", sub: "Share Delicious Taste", desc: "ทั้ง 18 คนแนะนำจานโปรดเพื่อแบ่งปันความอร่อย" },
+                    { icon: "🍳", title: "คู่หูสุดฟิน", sub: "Especially with Fried Egg", desc: "ข้าวผัดกะเพราทำง่าย อร่อย ยิ่งกินคู่ไข่ดาวยิ่งเด็ด" },
+                    { icon: "🙏", title: "ปิดท้ายอย่างมั่นใจ", sub: "Thank you & Goodbye!", desc: "ยิ้มแย้มและกล่าวขอบคุณผู้ชมก่อนจบการนำเสนอ" }
+                ]
             }
         ];
 
@@ -542,6 +967,7 @@
         // 2. STATE & SPEECH SYNTHESIS SETUP
         // ==========================================
         const synth = window.speechSynthesis;
+        let currentMemberIndex = 0; // Starts at Member 1 (แน็ค)
         let voices = [];
         let currentSpeed = 1.0;
         let isPlayingFull = false;
@@ -555,60 +981,257 @@
         let playbackSessionId = 0;
         let toastTimeout = null;
 
-        // ==========================================
-        // 3. RENDER UI ELEMENTS
-        // ==========================================
-        function renderTitleWords() {
-            const container = document.getElementById('title-words-container');
-            container.innerHTML = '';
+        function getCurrentMember() {
+            return membersData[currentMemberIndex];
+        }
 
-            titleWords.forEach((item, index) => {
+        // ==========================================
+        // 3. THEME & NAVIGATION RENDERING
+        // ==========================================
+        function applyMemberTheme(theme) {
+            const root = document.documentElement;
+            root.style.setProperty('--theme-primary', theme.primary);
+            root.style.setProperty('--theme-primary-dark', theme.primaryDark);
+            root.style.setProperty('--theme-primary-light', theme.primaryLight);
+            root.style.setProperty('--theme-soft', theme.soft);
+            root.style.setProperty('--theme-border', theme.border);
+            root.style.setProperty('--theme-bg-1', theme.bg1);
+            root.style.setProperty('--theme-bg-2', theme.bg2);
+            root.style.setProperty('--theme-bg-3', theme.bg3);
+            root.style.setProperty('--theme-shadow', theme.shadow);
+
+            const nameBadge = document.getElementById('member-name-badge');
+            nameBadge.style.backgroundColor = theme.badgeBg;
+            nameBadge.style.borderColor = theme.badgeBorder;
+            nameBadge.style.color = theme.badgeText;
+        }
+
+        function renderNavigationTabs() {
+            const desktopContainer = document.getElementById('desktop-tabs-container');
+            const mobileContainer = document.getElementById('mobile-tabs-container');
+            desktopContainer.innerHTML = '';
+            mobileContainer.innerHTML = '';
+
+            membersData.forEach((member, idx) => {
+                const isActive = idx === currentMemberIndex;
+
+                // --- Desktop Sidebar Tab ---
+                const dBtn = document.createElement('button');
+                dBtn.onclick = () => selectMember(idx);
+                dBtn.className = `member-tab w-full text-left p-3 rounded-2xl flex items-center gap-3 border-2 ${
+                    isActive
+                        ? 'shadow-md'
+                        : 'bg-white/70 hover:bg-white border-transparent hover:border-stone-200/80'
+                }`;
+                if (isActive) {
+                    dBtn.style.backgroundColor = member.theme.soft;
+                    dBtn.style.borderColor = member.theme.primary;
+                }
+
+                dBtn.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center font-en font-extrabold text-base shrink-0 shadow-sm transition-transform ${isActive ? 'scale-105' : ''}"
+                         style="background-color: ${isActive ? member.theme.primary : member.theme.primaryLight}; color: ${isActive ? '#FFFFFF' : member.theme.primaryDark};">
+                        ${member.id}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold text-sm truncate" style="color: ${isActive ? member.theme.primaryDark : '#292524'};">
+                                ${member.name}
+                            </span>
+                            <span class="text-sm">${member.emoji}</span>
+                        </div>
+                        <div class="text-[11px] truncate ${isActive ? 'font-medium' : 'text-stone-500'}" style="${isActive ? `color: ${member.theme.primary};` : ''}">
+                            ${member.role}
+                        </div>
+                    </div>
+                `;
+                desktopContainer.appendChild(dBtn);
+
+                // --- Mobile Top Pill Tab ---
+                const mBtn = document.createElement('button');
+                mBtn.onclick = () => selectMember(idx);
+                mBtn.className = `shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all active:scale-95`;
+                if (isActive) {
+                    mBtn.style.backgroundColor = member.theme.primary;
+                    mBtn.style.borderColor = member.theme.primary;
+                    mBtn.style.color = '#FFFFFF';
+                } else {
+                    mBtn.style.backgroundColor = member.theme.soft;
+                    mBtn.style.borderColor = member.theme.border;
+                    mBtn.style.color = member.theme.primaryDark;
+                }
+                mBtn.innerHTML = `
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-en font-extrabold"
+                          style="background-color: ${isActive ? 'rgba(255,255,255,0.25)' : '#FFFFFF'}; color: ${isActive ? '#FFFFFF' : member.theme.primaryDark};">
+                        ${member.id}
+                    </span>
+                    <span>${member.name}</span>
+                `;
+                mobileContainer.appendChild(mBtn);
+            });
+
+            // Update mobile active label
+            const active = getCurrentMember();
+            document.getElementById('mobile-active-label').textContent = `คนที่ ${active.id}: ${active.name}`;
+        }
+
+        function selectMember(index) {
+            if (index < 0 || index >= membersData.length) return;
+            stopSpeech();
+            currentMemberIndex = index;
+            renderCurrentMember();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchRelativeMember(delta) {
+            const nextIdx = currentMemberIndex + delta;
+            if (nextIdx >= 0 && nextIdx < membersData.length) {
+                selectMember(nextIdx);
+            }
+        }
+
+        // ==========================================
+        // 4. RENDER ACTIVE MEMBER CONTENT
+        // ==========================================
+        function renderCurrentMember() {
+            const member = getCurrentMember();
+
+            applyMemberTheme(member.theme);
+            renderNavigationTabs();
+
+            // Header Info
+            document.getElementById('header-badge-text').textContent = `Member ${member.id} • ${member.duration}`;
+            document.getElementById('section-prefix').textContent = member.sectionPrefix;
+            document.getElementById('member-name-badge').textContent = `(${member.name})`;
+
+            // Title Words
+            const titleContainer = document.getElementById('title-words-container');
+            titleContainer.innerHTML = '';
+            member.titleWords.forEach((item) => {
                 if (item.isSymbol) {
                     const sym = document.createElement('span');
                     sym.className = 'text-xl sm:text-2xl font-bold text-stone-400 px-1 pb-1.5';
                     sym.textContent = item.en;
-                    container.appendChild(sym);
+                    titleContainer.appendChild(sym);
                     return;
                 }
-
                 const span = document.createElement('span');
                 span.className = 'word-chip group';
                 span.onclick = () => speakSingleWord(item.speak, span);
                 span.innerHTML = `
-                    <span class="word-th text-[11px] sm:text-xs font-medium text-coral-600/90 leading-none mb-1">${item.th}</span>
+                    <span class="word-th text-[11px] sm:text-xs font-medium leading-none mb-1">${item.th}</span>
                     <span class="word-en font-en text-xl sm:text-2xl font-bold text-stone-800 leading-none">${item.en}</span>
                 `;
-                container.appendChild(span);
+                titleContainer.appendChild(span);
             });
-        }
 
-        function renderScriptWords() {
-            const container = document.getElementById('script-container');
-            container.innerHTML = '';
-
-            scriptWords.forEach((item, index) => {
+            // Script Words
+            const scriptContainer = document.getElementById('script-container');
+            scriptContainer.innerHTML = '';
+            member.scriptWords.forEach((item, index) => {
                 const span = document.createElement('span');
                 span.id = `word-${index}`;
                 span.className = 'word-chip';
                 span.onclick = () => speakSingleWord(item.speak, span);
                 span.innerHTML = `
-                    <span class="word-th text-xs sm:text-sm font-medium text-coral-500/90 leading-tight mb-1">${item.th}</span>
+                    <span class="word-th text-xs sm:text-sm font-medium leading-tight mb-1">${item.th}</span>
                     <span class="word-en font-en text-lg sm:text-2xl font-semibold text-stone-800 leading-tight">${item.en}</span>
                 `;
-                container.appendChild(span);
+                scriptContainer.appendChild(span);
             });
+
+            // Maintain pronunciation toggle state
+            togglePronunciation();
+
+            // Translation
+            document.getElementById('translation-text').textContent = member.translation;
+
+            // Chunk Cards
+            const chunksContainer = document.getElementById('chunks-container');
+            chunksContainer.innerHTML = '';
+            member.chunks.forEach((chunk, idx) => {
+                const chunkText = member.scriptWords
+                    .slice(chunk.startIdx, chunk.endIdx + 1)
+                    .map(w => w.en.replace(/"/g, ''))
+                    .join(' ');
+
+                const card = document.createElement('div');
+                card.className = 'bg-white/95 border border-stone-200/80 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-md';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5 gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg theme-bg-light theme-text-dark text-xs font-bold">
+                                ${chunk.emoji} ${chunk.label}
+                            </span>
+                            <span class="text-xs font-medium text-stone-400 truncate">${chunk.sub}</span>
+                        </div>
+                        <p class="font-en text-sm font-semibold text-stone-800 leading-relaxed">
+                            "${chunkText}"
+                        </p>
+                    </div>
+                    <button onclick="playChunk(${idx})" class="w-full flex items-center justify-center gap-2 theme-bg-soft theme-text-dark hover:opacity-90 border theme-border font-semibold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-all active:scale-95">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span>ฟัง${chunk.label}</span>
+                    </button>
+                `;
+                chunksContainer.appendChild(card);
+            });
+
+            // Summary Cards
+            document.getElementById('summary-heading').innerHTML = `
+                <span class="w-2.5 h-6 rounded-full theme-bg-solid inline-block"></span>
+                ${member.summaryTitle}
+            `;
+            const summaryContainer = document.getElementById('summary-container');
+            summaryContainer.innerHTML = '';
+            member.summaryCards.forEach((sc) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl bg-white/95 border border-stone-200/70 p-5 shadow-sm flex flex-col gap-2';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 pb-2.5 border-b border-stone-100">
+                        <span class="text-2xl">${sc.icon}</span>
+                        <div>
+                            <div class="font-bold text-stone-800 text-sm">${sc.title}</div>
+                            <div class="text-xs theme-text font-en font-medium">${sc.sub}</div>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed pt-1">${sc.desc}</p>
+                `;
+                summaryContainer.appendChild(card);
+            });
+
+            // Prev / Next Footer Buttons
+            const btnPrev = document.getElementById('btn-prev-member');
+            const btnNext = document.getElementById('btn-next-member');
+            if (currentMemberIndex === 0) {
+                btnPrev.disabled = true;
+                document.getElementById('prev-member-label').textContent = 'คนแรกแล้ว';
+            } else {
+                btnPrev.disabled = false;
+                const prev = membersData[currentMemberIndex - 1];
+                document.getElementById('prev-member-label').textContent = `คนที่ ${prev.id}: ${prev.name}`;
+            }
+
+            if (currentMemberIndex === membersData.length - 1) {
+                btnNext.disabled = true;
+                document.getElementById('next-member-label').textContent = 'คนสุดท้ายแล้ว';
+            } else {
+                btnNext.disabled = false;
+                const next = membersData[currentMemberIndex + 1];
+                document.getElementById('next-member-label').textContent = `คนที่ ${next.id}: ${next.name}`;
+            }
         }
 
         // ==========================================
-        // 4. VOICE LOADING
+        // 5. VOICE LOADING
         // ==========================================
         function loadVoices() {
             if (!synth) return;
             const allVoices = synth.getVoices();
-            // Filter English voices
             voices = allVoices.filter(v => v.lang.startsWith('en'));
             
             const select = document.getElementById('voice-select');
+            const prevVal = select.value;
             select.innerHTML = '';
 
             if (voices.length === 0) {
@@ -619,25 +1242,27 @@
                 return;
             }
 
-            // Sort to prefer en-US natural/Google voices at the top
             voices.sort((a, b) => {
                 const aUS = a.lang.includes('US') ? 1 : 0;
                 const bUS = b.lang.includes('US') ? 1 : 0;
                 if (aUS !== bUS) return bUS - aUS;
-                const aGoogle = a.name.includes('Google') || a.name.includes('Natural') || a.name.includes('Samantha') ? 1 : 0;
-                const bGoogle = b.name.includes('Google') || b.name.includes('Natural') || b.name.includes('Samantha') ? 1 : 0;
-                return bGoogle - aGoogle;
+                const aGood = a.name.includes('Google') || a.name.includes('Natural') || a.name.includes('Samantha') ? 1 : 0;
+                const bGood = b.name.includes('Google') || b.name.includes('Natural') || b.name.includes('Samantha') ? 1 : 0;
+                return bGood - aGood;
             });
 
             voices.forEach((voice, i) => {
                 const option = document.createElement('option');
                 option.value = i;
-                // Clean up voice name and label local vs online
                 const cleanName = voice.name.replace(/Microsoft |Google |Apple /g, '');
                 const typeLabel = voice.localService ? 'ในเครื่อง' : 'ออนไลน์';
                 option.textContent = `${cleanName} (${voice.lang} • ${typeLabel})`;
                 select.appendChild(option);
             });
+
+            if (prevVal && voices[prevVal]) {
+                select.value = prevVal;
+            }
         }
 
         if (synth && synth.onvoiceschanged !== undefined) {
@@ -654,7 +1279,7 @@
         }
 
         // ==========================================
-        // 5. SPEECH PLAYBACK LOGIC (HYBRID SYNC ENGINE)
+        // 6. SPEECH PLAYBACK LOGIC (HYBRID SYNC ENGINE)
         // ==========================================
         function clearFallbackTimer() {
             if (fallbackTimeout) {
@@ -679,26 +1304,24 @@
             }
         }
 
-        // Estimate spoken duration (ms) for a word based on length & punctuation
         function estimateWordDuration(wordObj, speed, graceFactor = 1.0) {
             const raw = wordObj.en.replace(/"/g, '');
-            const clean = raw.replace(/[^a-zA-Z0-9]/g, '');
-            // Base time + per-character estimate
-            let baseMs = 170 + (clean.length * 42);
-            // Add natural punctuation pauses
-            if (raw.endsWith(',')) baseMs += 220;
+            const speakText = (wordObj.speak || raw).replace(/[^a-zA-Z0-9\s]/g, '');
+            let baseMs = 175 + (speakText.length * 42);
+
+            if (raw.endsWith(',') || raw.endsWith('—')) baseMs += 220;
             else if (raw.endsWith(':')) baseMs += 280;
-            else if (raw.endsWith('.')) baseMs += 380;
+            else if (raw.endsWith('.') || raw.endsWith('!')) baseMs += 380;
 
             return Math.max(180, (baseMs / speed) * graceFactor);
         }
 
-        // Schedule next word highlight using smart fallback timer
         function scheduleFallbackNext(wordIdx, endIdx, sessionId, graceFactor = 1.0) {
             clearFallbackTimer();
             if (sessionId !== playbackSessionId || isPaused || wordIdx >= endIdx) return;
 
-            const delay = estimateWordDuration(scriptWords[wordIdx], currentSpeed, graceFactor);
+            const words = getCurrentMember().scriptWords;
+            const delay = estimateWordDuration(words[wordIdx], currentSpeed, graceFactor);
             fallbackTimeout = setTimeout(() => {
                 if (sessionId !== playbackSessionId || isPaused) return;
                 const nextIdx = wordIdx + 1;
@@ -742,15 +1365,21 @@
             }
         }
 
-        // Build spoken text and exact character-to-word-index map
         function buildTextAndMap(startIdx, endIdx) {
+            const words = getCurrentMember().scriptWords;
             let fullText = '';
             const charMap = [];
 
             for (let i = startIdx; i <= endIdx; i++) {
-                const word = scriptWords[i].en.replace(/"/g, '');
+                // Use natural spoken form if number/special, preserving punctuation for natural cadence
+                const raw = words[i].en.replace(/"/g, '');
+                let spokenWord = raw;
+                if (raw === '18') spokenWord = 'eighteen';
+                else if (raw === 'TasteAtlas,') spokenWord = 'Taste Atlas,';
+                else if (raw === 'everyone—') spokenWord = 'everyone,';
+
                 const start = fullText.length;
-                fullText += word;
+                fullText += spokenWord;
                 const end = fullText.length;
                 charMap.push({ start, end, wordIndex: i });
                 if (i < endIdx) fullText += ' ';
@@ -758,7 +1387,6 @@
             return { fullText, charMap };
         }
 
-        // Speak a sequence of chunks seamlessly (prevents Chrome 15s cutoff & keeps sync tight)
         function playChunkSequence(chunkList, isFullMode = false) {
             if (!synth) {
                 showToast('⚠️', 'เบราว์เซอร์นี้ไม่รองรับระบบเสียงอ่าน');
@@ -802,7 +1430,6 @@
             utterance.onstart = () => {
                 if (sessionId !== playbackSessionId) return;
                 highlightWord(startIdx);
-                // Start smart fallback timer immediately
                 scheduleFallbackNext(startIdx, endIdx, sessionId, 1.0);
             };
 
@@ -813,8 +1440,6 @@
                     const match = charMap.find(m => charIndex >= m.start && charIndex <= m.end);
                     if (match) {
                         highlightWord(match.wordIndex);
-                        // Reschedule fallback with 1.15x grace so real onboundary stays in charge,
-                        // but fallback seamlessly takes over if onboundary stops firing
                         scheduleFallbackNext(match.wordIndex, endIdx, sessionId, 1.15);
                     }
                 }
@@ -862,8 +1487,8 @@
                     scheduleFallbackNext(activeWordIdx, activeRangeEndIdx, playbackSessionId, 1.0);
                 }
             } else {
-                // Play all 3 chunks seamlessly in sequence
-                playChunkSequence(chunks, true);
+                const member = getCurrentMember();
+                playChunkSequence(member.chunks, true);
             }
         }
 
@@ -882,9 +1507,10 @@
         }
 
         function playChunk(chunkIndex) {
-            const chunk = chunks[chunkIndex];
+            const member = getCurrentMember();
+            const chunk = member.chunks[chunkIndex];
             if (!chunk) return;
-            showToast('🔊', `กำลังเล่นท่อนที่ ${chunkIndex + 1}`);
+            showToast('🔊', `${member.name}: กำลังเล่น${chunk.label}`);
             playChunkSequence([chunk], false);
         }
 
@@ -902,30 +1528,25 @@
 
             element.classList.add('speaking');
 
-            utterance.onend = () => {
-                element.classList.remove('speaking');
-            };
-            utterance.onerror = () => {
-                element.classList.remove('speaking');
-            };
+            utterance.onend = () => element.classList.remove('speaking');
+            utterance.onerror = () => element.classList.remove('speaking');
 
-            // Safety timeout to remove highlight
             setTimeout(() => {
                 element.classList.remove('speaking');
-            }, 1200);
+            }, 1300);
 
             synth.speak(utterance);
         }
 
         // ==========================================
-        // 6. CONTROLS & TOGGLES
+        // 7. CONTROLS & TOGGLES
         // ==========================================
         function setSpeed(speed) {
             currentSpeed = speed;
             document.querySelectorAll('.speed-btn').forEach(btn => {
                 const btnSpeed = parseFloat(btn.getAttribute('data-speed'));
                 if (btnSpeed === speed) {
-                    btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-coral-600 shadow-sm transition-all';
+                    btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white theme-text shadow-sm transition-all';
                 } else {
                     btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition-all';
                 }
@@ -973,17 +1594,14 @@
         }
 
         // ==========================================
-        // 7. INITIALIZATION
+        // 8. INITIALIZATION
         // ==========================================
         window.onload = function() {
-            renderTitleWords();
-            renderScriptWords();
+            renderCurrentMember();
             loadVoices();
-            // Fallback voice load for some browsers
             setTimeout(loadVoices, 300);
         };
 
-        // Stop speech when leaving page
         window.onbeforeunload = function() {
             if (synth) synth.cancel();
         };
