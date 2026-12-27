@@ -195,13 +195,13 @@
                     </button>
 
                     <!-- Playing Indicator -->
-                    <div id="playing-indicator" class="hidden items-center gap-1 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium ml-1">
-                        <div class="flex items-end gap-0.5 h-3.5">
+                    <div id="playing-indicator" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium ml-1">
+                        <div id="playing-waves" class="flex items-end gap-0.5 h-3.5">
                             <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
                             <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
                             <span class="w-1 bg-amber-500 rounded-full h-full wave-bar"></span>
                         </div>
-                        <span class="ml-1">กำลังอ่าน...</span>
+                        <span id="playing-status-text" class="ml-0.5">กำลังอ่าน...</span>
                     </div>
                 </div>
 
@@ -547,7 +547,12 @@
         let isPlayingFull = false;
         let isPaused = false;
         let currentUtterance = null;
-        let fallbackTimer = null;
+        let fallbackTimeout = null;
+        let activeWordIdx = -1;
+        let activeRangeEndIdx = -1;
+        let currentChunkQueue = [];
+        let currentQueuePos = 0;
+        let playbackSessionId = 0;
         let toastTimeout = null;
 
         // ==========================================
@@ -627,9 +632,10 @@
             voices.forEach((voice, i) => {
                 const option = document.createElement('option');
                 option.value = i;
-                // Clean up voice name for display
+                // Clean up voice name and label local vs online
                 const cleanName = voice.name.replace(/Microsoft |Google |Apple /g, '');
-                option.textContent = `${cleanName} (${voice.lang})`;
+                const typeLabel = voice.localService ? 'ในเครื่อง' : 'ออนไลน์';
+                option.textContent = `${cleanName} (${voice.lang} • ${typeLabel})`;
                 select.appendChild(option);
             });
         }
@@ -648,24 +654,59 @@
         }
 
         // ==========================================
-        // 5. SPEECH PLAYBACK LOGIC
+        // 5. SPEECH PLAYBACK LOGIC (HYBRID SYNC ENGINE)
         // ==========================================
+        function clearFallbackTimer() {
+            if (fallbackTimeout) {
+                clearTimeout(fallbackTimeout);
+                fallbackTimeout = null;
+            }
+        }
+
         function clearHighlights() {
             document.querySelectorAll('.word-chip.speaking').forEach(el => {
                 el.classList.remove('speaking');
             });
-            if (fallbackTimer) {
-                clearInterval(fallbackTimer);
-                fallbackTimer = null;
-            }
         }
 
         function highlightWord(index) {
             clearHighlights();
+            activeWordIdx = index;
             const el = document.getElementById(`word-${index}`);
             if (el) {
                 el.classList.add('speaking');
+                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
+        }
+
+        // Estimate spoken duration (ms) for a word based on length & punctuation
+        function estimateWordDuration(wordObj, speed, graceFactor = 1.0) {
+            const raw = wordObj.en.replace(/"/g, '');
+            const clean = raw.replace(/[^a-zA-Z0-9]/g, '');
+            // Base time + per-character estimate
+            let baseMs = 170 + (clean.length * 42);
+            // Add natural punctuation pauses
+            if (raw.endsWith(',')) baseMs += 220;
+            else if (raw.endsWith(':')) baseMs += 280;
+            else if (raw.endsWith('.')) baseMs += 380;
+
+            return Math.max(180, (baseMs / speed) * graceFactor);
+        }
+
+        // Schedule next word highlight using smart fallback timer
+        function scheduleFallbackNext(wordIdx, endIdx, sessionId, graceFactor = 1.0) {
+            clearFallbackTimer();
+            if (sessionId !== playbackSessionId || isPaused || wordIdx >= endIdx) return;
+
+            const delay = estimateWordDuration(scriptWords[wordIdx], currentSpeed, graceFactor);
+            fallbackTimeout = setTimeout(() => {
+                if (sessionId !== playbackSessionId || isPaused) return;
+                const nextIdx = wordIdx + 1;
+                if (nextIdx <= endIdx) {
+                    highlightWord(nextIdx);
+                    scheduleFallbackNext(nextIdx, endIdx, sessionId, 1.0);
+                }
+            }, delay);
         }
 
         function updatePlayButtonUI(playing, paused = false) {
@@ -673,6 +714,8 @@
             const iconPause = document.getElementById('icon-pause');
             const btnText = document.getElementById('btn-play-text');
             const indicator = document.getElementById('playing-indicator');
+            const waves = document.getElementById('playing-waves');
+            const statusText = document.getElementById('playing-status-text');
 
             if (playing && !paused) {
                 iconPlay.classList.add('hidden');
@@ -680,12 +723,16 @@
                 btnText.textContent = 'พักชั่วคราว';
                 indicator.classList.remove('hidden');
                 indicator.classList.add('flex');
+                waves.classList.remove('hidden');
+                statusText.textContent = 'กำลังอ่าน...';
             } else if (playing && paused) {
                 iconPlay.classList.remove('hidden');
                 iconPause.classList.add('hidden');
                 btnText.textContent = 'เล่นต่อ';
-                indicator.classList.add('hidden');
-                indicator.classList.remove('flex');
+                indicator.classList.remove('hidden');
+                indicator.classList.add('flex');
+                waves.classList.add('hidden');
+                statusText.textContent = 'พักชั่วคราว';
             } else {
                 iconPlay.classList.remove('hidden');
                 iconPause.classList.add('hidden');
@@ -695,10 +742,10 @@
             }
         }
 
-        // Build full text and character-to-word-index map for accurate onboundary highlighting
+        // Build spoken text and exact character-to-word-index map
         function buildTextAndMap(startIdx, endIdx) {
             let fullText = '';
-            const charMap = []; // { start, end, wordIndex }
+            const charMap = [];
 
             for (let i = startIdx; i <= endIdx; i++) {
                 const word = scriptWords[i].en.replace(/"/g, '');
@@ -711,13 +758,38 @@
             return { fullText, charMap };
         }
 
-        function speakRange(startIdx, endIdx, isFullMode = false) {
+        // Speak a sequence of chunks seamlessly (prevents Chrome 15s cutoff & keeps sync tight)
+        function playChunkSequence(chunkList, isFullMode = false) {
             if (!synth) {
                 showToast('⚠️', 'เบราว์เซอร์นี้ไม่รองรับระบบเสียงอ่าน');
                 return;
             }
 
             stopSpeech();
+            const sessionId = ++playbackSessionId;
+            currentChunkQueue = chunkList;
+            currentQueuePos = 0;
+            isPlayingFull = isFullMode;
+            isPaused = false;
+            if (isFullMode) updatePlayButtonUI(true, false);
+
+            speakQueueItem(sessionId);
+        }
+
+        function speakQueueItem(sessionId) {
+            if (sessionId !== playbackSessionId) return;
+            if (currentQueuePos >= currentChunkQueue.length) {
+                isPlayingFull = false;
+                isPaused = false;
+                clearFallbackTimer();
+                clearHighlights();
+                updatePlayButtonUI(false, false);
+                return;
+            }
+
+            const chunk = currentChunkQueue[currentQueuePos];
+            const { startIdx, endIdx } = chunk;
+            activeRangeEndIdx = endIdx;
 
             const { fullText, charMap } = buildTextAndMap(startIdx, endIdx);
             const utterance = new SpeechSynthesisUtterance(fullText);
@@ -727,54 +799,42 @@
             const voice = getSelectedVoice();
             if (voice) utterance.voice = voice;
 
-            let boundaryFired = false;
-            let currentFallbackIdx = startIdx;
-
             utterance.onstart = () => {
-                isPlayingFull = isFullMode;
-                isPaused = false;
-                if (isFullMode) updatePlayButtonUI(true, false);
+                if (sessionId !== playbackSessionId) return;
                 highlightWord(startIdx);
-
-                // Smooth fallback timer in case browser/OS doesn't fire onboundary events
-                const avgMsPerWord = (380 / currentSpeed);
-                fallbackTimer = setInterval(() => {
-                    if (!boundaryFired && !isPaused) {
-                        currentFallbackIdx++;
-                        if (currentFallbackIdx <= endIdx) {
-                            highlightWord(currentFallbackIdx);
-                        } else {
-                            clearInterval(fallbackTimer);
-                        }
-                    }
-                }, avgMsPerWord);
+                // Start smart fallback timer immediately
+                scheduleFallbackNext(startIdx, endIdx, sessionId, 1.0);
             };
 
             utterance.onboundary = (event) => {
+                if (sessionId !== playbackSessionId || isPaused) return;
                 if (event.name === 'word') {
-                    boundaryFired = true;
                     const charIndex = event.charIndex;
-                    // Find matching word in charMap
                     const match = charMap.find(m => charIndex >= m.start && charIndex <= m.end);
                     if (match) {
                         highlightWord(match.wordIndex);
+                        // Reschedule fallback with 1.15x grace so real onboundary stays in charge,
+                        // but fallback seamlessly takes over if onboundary stops firing
+                        scheduleFallbackNext(match.wordIndex, endIdx, sessionId, 1.15);
                     }
                 }
             };
 
             utterance.onend = () => {
-                isPlayingFull = false;
-                isPaused = false;
-                clearHighlights();
-                updatePlayButtonUI(false, false);
+                if (sessionId !== playbackSessionId) return;
+                clearFallbackTimer();
+                currentQueuePos++;
+                speakQueueItem(sessionId);
             };
 
             utterance.onerror = (e) => {
+                if (sessionId !== playbackSessionId) return;
                 if (e.error !== 'interrupted' && e.error !== 'canceled') {
                     showToast('⚠️', 'ไม่สามารถเล่นเสียงได้ในขณะนี้');
                 }
                 isPlayingFull = false;
                 isPaused = false;
+                clearFallbackTimer();
                 clearHighlights();
                 updatePlayButtonUI(false, false);
             };
@@ -792,22 +852,31 @@
             if (isPlayingFull && !isPaused) {
                 synth.pause();
                 isPaused = true;
+                clearFallbackTimer();
                 updatePlayButtonUI(true, true);
             } else if (isPlayingFull && isPaused) {
                 synth.resume();
                 isPaused = false;
                 updatePlayButtonUI(true, false);
+                if (activeWordIdx >= 0 && activeRangeEndIdx >= 0) {
+                    scheduleFallbackNext(activeWordIdx, activeRangeEndIdx, playbackSessionId, 1.0);
+                }
             } else {
-                speakRange(0, scriptWords.length - 1, true);
+                // Play all 3 chunks seamlessly in sequence
+                playChunkSequence(chunks, true);
             }
         }
 
         function stopSpeech() {
+            playbackSessionId++;
+            clearFallbackTimer();
             if (synth) {
                 synth.cancel();
             }
             isPlayingFull = false;
             isPaused = false;
+            activeWordIdx = -1;
+            activeRangeEndIdx = -1;
             clearHighlights();
             updatePlayButtonUI(false, false);
         }
@@ -816,7 +885,7 @@
             const chunk = chunks[chunkIndex];
             if (!chunk) return;
             showToast('🔊', `กำลังเล่นท่อนที่ ${chunkIndex + 1}`);
-            speakRange(chunk.startIdx, chunk.endIdx, false);
+            playChunkSequence([chunk], false);
         }
 
         function speakSingleWord(wordText, element) {
